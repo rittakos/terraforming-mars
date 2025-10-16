@@ -61,6 +61,7 @@ import {GameLoader} from './database/GameLoader';
 import {DEFAULT_GAME_OPTIONS, GameOptions} from './game/GameOptions';
 import {CorporationDeck, PreludeDeck, ProjectDeck, CeoDeck} from './cards/Deck';
 import {Logger} from './logs/Logger';
+import {sendDiscordMessage} from "./logs/Discord";
 import {addDays, stringToNumber} from './database/utils';
 import {Tag} from '../common/cards/Tag';
 import {IGame, Score} from './IGame';
@@ -180,6 +181,8 @@ export class Game implements IGame, Logger {
   public readonly tags: ReadonlyArray<Tag>;
 
   public underworldDraftEnabled = true;
+
+  public WEBHOOK_URL = "https://discord.com/api/webhooks/1426877375722819654/twEq3DIubiU_-S5etu6AWLRtJPHsWaWLrAgexRhYT-kZMGQYV9vfpF9SSlOF_v4PWkMI"
 
   private constructor(
     id: GameId,
@@ -700,6 +703,7 @@ export class Game implements IGame, Logger {
 
   public gotoInitialResearchPhase(): void {
     this.phase = Phase.RESEARCH;
+    sendDiscordMessage(`Game ${this.id} Started`);
 
     this.save();
 
@@ -716,6 +720,8 @@ export class Game implements IGame, Logger {
 
   public gotoResearchPhase(): void {
     this.phase = Phase.RESEARCH;
+    sendDiscordMessage(`Research`);
+
     this.researchedPlayers.clear();
     this.save();
     this.players.forEach((player) => {
@@ -854,6 +860,8 @@ export class Game implements IGame, Logger {
     this.updateGlobalsForTheGeneration();
 
     this.generation++;
+    
+    sendDiscordMessage(`Generation ${this.generation} started`);
     this.log('Generation ${0}', (b) => b.forNewGeneration().number(this.generation));
     this.setNextFirstPlayer();
 
@@ -1000,6 +1008,7 @@ export class Game implements IGame, Logger {
         this.passedPlayers.clear();
         this.potentiallyChangeFirstPlayer();
 
+        sendDiscordMessage(`Next player: ${this.first.name}`);
         this.startActionsForPlayer(this.first);
       }
     });
@@ -1048,6 +1057,7 @@ export class Game implements IGame, Logger {
       this.activePlayer = nextPlayer;
       this.playerIsFinishedTakingActions();
     }
+    sendDiscordMessage(`Next player: ${this.activePlayer.name}`);
   }
 
   private async gotoEndGame(): Promise<void> {
@@ -1768,6 +1778,7 @@ export class Game implements IGame, Logger {
         }
       } else {
         game.gotoInitialResearchPhase();
+        sendDiscordMessage(`Next player: ${game.playersInGenerationOrder[0].name}`);
       }
     } else if (game.phase === Phase.DRAFTING) {
       newStandardDraft(game).restoreDraft();
