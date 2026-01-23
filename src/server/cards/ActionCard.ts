@@ -1,7 +1,7 @@
-import {Behavior} from '../behavior/Behavior';
-import {IPlayer} from '../IPlayer';
-import {Card, StaticCardProperties} from './Card';
-import {getBehaviorExecutor} from '../behavior/BehaviorExecutor';
+import {Behavior} from '@/server/behavior/Behavior';
+import {IPlayer} from '@/server/IPlayer';
+import {Card, StaticCardProperties} from '@/server/cards/Card';
+import {getBehaviorExecutor} from '@/server/behavior/BehaviorExecutor';
 
 // Same as StaticCardProperties, but action is expected.
 export interface StaticActionCardProperties extends StaticCardProperties {
@@ -11,7 +11,6 @@ export interface StaticActionCardProperties extends StaticCardProperties {
 /**
  * A Card that has a data-defined behavior in `action`.
  */
-// TODO(kberg): Find a way to use mixins to share this with ActiveCorporationCard and ActivePreludeCard
 export abstract class ActionCard extends Card {
   // Add actionBehavior to StaticCardProperties, otherwise this will multiple memory consumption.
   constructor(properties: StaticActionCardProperties) {

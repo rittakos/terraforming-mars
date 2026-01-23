@@ -1,26 +1,26 @@
-import {MarsBoard} from './boards/MarsBoard';
-import {BoardName} from '../common/boards/BoardName';
-import {ElysiumBoard} from './boards/ElysiumBoard';
-import {IGame} from './IGame';
-import {GameOptions} from './game/GameOptions';
-import {GameId, isPlayerId, safeCast} from '../common/Types';
-import {HellasBoard} from './boards/HellasBoard';
-import {TharsisBoard} from './boards/TharsisBoard';
-import {IPlayer} from './IPlayer';
-import {Player} from './Player';
-import {TileType} from '../common/TileType';
-import {Random} from '../common/utils/Random';
-import {ArabiaTerraBoard} from './boards/ArabiaTerraBoard';
-import {VastitasBorealisBoard} from './boards/VastitasBorealisBoard';
-import {SerializedGame} from './SerializedGame';
-import {TerraCimmeriaBoard} from './boards/TerraCimmeriaBoard';
-import {AmazonisBoard} from './boards/AmazonisBoard';
-import {UtopiaPlanitiaBoard} from './boards/UtopiaPlanitiaBoard';
-import {VastitasBorealisNovusBoard} from './boards/VastitasBorealisNovusBoard';
-import {TerraCimmeriaNovusBoard} from './boards/TerraCimmeriaNovusBoard';
-import {Board} from './boards/Board';
-import {Space} from './boards/Space';
-import {Hollandia} from './boards/Hollandia';
+import {MarsBoard} from '@/server/boards/MarsBoard';
+import {BoardName} from '@/common/boards/BoardName';
+import {ElysiumBoard} from '@/server/boards/ElysiumBoard';
+import {IGame} from '@/server/IGame';
+import {GameOptions} from '@/server/game/GameOptions';
+import {GameId, isPlayerId, safeCast} from '@/common/Types';
+import {HellasBoard} from '@/server/boards/HellasBoard';
+import {TharsisBoard} from '@/server/boards/TharsisBoard';
+import {IPlayer} from '@/server/IPlayer';
+import {Player} from '@/server/Player';
+import {TileType} from '@/common/TileType';
+import {Random} from '@/common/utils/Random';
+import {ArabiaTerraBoard} from '@/server/boards/ArabiaTerraBoard';
+import {VastitasBorealisBoard} from '@/server/boards/VastitasBorealisBoard';
+import {SerializedGame} from '@/server/SerializedGame';
+import {TerraCimmeriaBoard} from '@/server/boards/TerraCimmeriaBoard';
+import {AmazonisBoard} from '@/server/boards/AmazonisBoard';
+import {UtopiaPlanitiaBoard} from '@/server/boards/UtopiaPlanitiaBoard';
+import {VastitasBorealisNovusBoard} from '@/server/boards/VastitasBorealisNovusBoard';
+import {TerraCimmeriaNovusBoard} from '@/server/boards/TerraCimmeriaNovusBoard';
+import {Board} from '@/server/boards/Board';
+import {Space} from '@/server/boards/Space';
+import {Hollandia} from '@/server/boards/Hollandia';
 
 type BoardFactory = (new (spaces: ReadonlyArray<Space>) => MarsBoard) & {newInstance: (gameOptions: GameOptions, rng: Random) => MarsBoard};
 
@@ -47,10 +47,6 @@ export class GameSetup {
   public static deserializeBoard(players: Array<IPlayer>, gameOptions: GameOptions, d: SerializedGame) {
     const playersForBoard = players.length !== 1 ? players : [players[0], GameSetup.neutralPlayerFor(d.id)];
     const deserialized = Board.deserialize(d.board, playersForBoard).spaces;
-    // TODO(kberg): Remove after 2025-10-25
-    if (gameOptions.boardName === 'Hollandia regels' as any) {
-      gameOptions.boardName = BoardName.HOLLANDIA;
-    }
     const Factory: BoardFactory = boards[gameOptions.boardName];
     return new Factory(deserialized);
   }

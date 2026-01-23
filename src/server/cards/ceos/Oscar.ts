@@ -1,10 +1,10 @@
-import {CardName} from '../../../common/cards/CardName';
-import {IPlayer} from '../../IPlayer';
-import {PlayerInput} from '../../PlayerInput';
-import {CardRenderer} from '../render/CardRenderer';
-import {CeoCard} from './CeoCard';
+import {CardName} from '@/common/cards/CardName';
+import {IPlayer} from '@/server/IPlayer';
+import {PlayerInput} from '@/server/PlayerInput';
+import {CardRenderer} from '@/server/cards/render/CardRenderer';
+import {CeoCard} from '@/server/cards/ceos/CeoCard';
 
-import {Turmoil} from '../../turmoil/Turmoil';
+import {Turmoil} from '@/server/turmoil/Turmoil';
 
 export class Oscar extends CeoCard {
   constructor() {
@@ -40,8 +40,8 @@ export class Oscar extends CeoCard {
     const turmoil = Turmoil.getTurmoil(player.game);
     turmoil.setNewChairman(player, player.game, /* setAgenda*/false, /* gainTR*/false);
     turmoil.delegateReserve.remove(player);
-    // Increase totalDelegatesPlaced manually since we're not using SendDeletageToArea()
-    // If we dont do this player will not get the bonus for POLITICAN Awards
+    // Increase totalDelegatesPlaced manually since we're not using SendDelegateToArea()
+    // If we dont do this player will not get the bonus for POLITICIAN Awards
     player.totalDelegatesPlaced += 1;
     this.isDisabled = true;
     return undefined;

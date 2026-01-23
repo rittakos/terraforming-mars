@@ -1,16 +1,16 @@
-import {IGlobalEvent} from '../../turmoil/globalEvents/IGlobalEvent';
-import {GlobalEvent} from '../../turmoil/globalEvents/GlobalEvent';
-import {GlobalEventName} from '../../../common/turmoil/globalEvents/GlobalEventName';
-import {Turmoil} from '../../turmoil/Turmoil';
-import {PartyName} from '../../../common/turmoil/PartyName';
-import {IGame} from '../../IGame';
-import {Resource} from '../../../common/Resource';
-import {CardRenderer} from '../../cards/render/CardRenderer';
+import {IGlobalEvent} from '@/server/turmoil/globalEvents/IGlobalEvent';
+import {GlobalEvent} from '@/server/turmoil/globalEvents/GlobalEvent';
+import {GlobalEventName} from '@/common/turmoil/globalEvents/GlobalEventName';
+import {Turmoil} from '@/server/turmoil/Turmoil';
+import {PartyName} from '@/common/turmoil/PartyName';
+import {IGame} from '@/server/IGame';
+import {Resource} from '@/common/Resource';
+import {CardRenderer} from '@/server/cards/render/CardRenderer';
 import {MultiMap} from 'mnemonist';
-import {IPlayer} from '../../IPlayer';
-import {UnderworldExpansion} from '../../underworld/UnderworldExpansion';
-import {Size} from '../../../common/cards/render/Size';
-import {Tag} from '../../../common/cards/Tag';
+import {IPlayer} from '@/server/IPlayer';
+import {UnderworldExpansion} from '@/server/underworld/UnderworldExpansion';
+import {Size} from '@/common/cards/render/Size';
+import {Tag} from '@/common/cards/Tag';
 
 const RENDER_DATA = CardRenderer.builder((b) => {
   b.tag(Tag.CRIME).plus().influence().colon();
@@ -22,7 +22,7 @@ export class LaggingRegulation extends GlobalEvent implements IGlobalEvent {
     super({
       name: GlobalEventName.LAGGING_REGULATION,
       description: 'Count crime tags (INCLUDING EVENTS) and ADD influence. Players with the most get 1 corruption and 9 M€. ' +
-      'Players with 2nd most get 1 corruption and 5 M€. Min 1 to place. (SOLO: Place 1st with sum of 5 or more.)',
+      'Players with 2nd most get 1 corruption and 3 M€. Min 1 to place. (SOLO: Place 1st with sum of 5 or more.)',
       revealedDelegate: PartyName.SCIENTISTS,
       currentDelegate: PartyName.REDS,
       renderData: RENDER_DATA,

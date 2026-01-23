@@ -1,11 +1,11 @@
-import {Space} from '../boards/Space';
-import {IGame} from '../IGame';
-import {LogHelper} from '../LogHelper';
-import {Phase} from '../../common/Phase';
-import {IPlayer} from '../IPlayer';
-import {TileType} from '../../common/TileType';
-import {AresData, HazardConstraint} from '../../common/ares/AresData';
-import {UnderworldExpansion} from '../underworld/UnderworldExpansion';
+import {Space} from '@/server/boards/Space';
+import {IGame} from '@/server/IGame';
+import {LogHelper} from '@/server/LogHelper';
+import {Phase} from '@/common/Phase';
+import {IPlayer} from '@/server/IPlayer';
+import {TileType} from '@/common/TileType';
+import {AresData, HazardConstraint} from '@/common/ares/AresData';
+import {UnderworldExpansion} from '@/server/underworld/UnderworldExpansion';
 
 /**
  * Support for placing and upgrading hazard tiles.
@@ -16,7 +16,7 @@ export class AresHazards {
     UnderworldExpansion.onTilePlaced(game, space);
   }
 
-  public static randomlyPlaceHazard(game: IGame, tileType: TileType, direction: 'top' | 'bottom', cardCount: 1 | 2 = 1) {
+  public static randomlyPlaceHazard(game: IGame, tileType: TileType, direction: 'top' | 'bottom', cardCount: 1 | 2 = 1): Space {
     const cost = game.discardForCost(cardCount, tileType);
     const distance = Math.max(cost - 1, 0); // Some cards cost zero.
     const space = game.board.getNthAvailableLandSpace(

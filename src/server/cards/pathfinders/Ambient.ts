@@ -1,15 +1,15 @@
-import {CorporationCard} from '../corporation/CorporationCard';
-import {ICorporationCard} from '../corporation/ICorporationCard';
-import {Tag} from '../../../common/cards/Tag';
-import {IPlayer} from '../../IPlayer';
-import {Resource} from '../../../common/Resource';
-import {CardName} from '../../../common/cards/CardName';
-import {CardRenderer} from '../render/CardRenderer';
-import {digit} from '../Options';
-import {ICard} from '../ICard';
-import {MAX_TEMPERATURE} from '../../../common/constants';
-import {Size} from '../../../common/cards/render/Size';
-import {Units} from '../../../common/Units';
+import {CorporationCard} from '@/server/cards/corporation/CorporationCard';
+import {ICorporationCard} from '@/server/cards/corporation/ICorporationCard';
+import {Tag} from '@/common/cards/Tag';
+import {IPlayer} from '@/server/IPlayer';
+import {Resource} from '@/common/Resource';
+import {CardName} from '@/common/cards/CardName';
+import {CardRenderer} from '@/server/cards/render/CardRenderer';
+import {digit} from '@/server/cards/Options';
+import {ICard} from '@/server/cards/ICard';
+import {MAX_TEMPERATURE} from '@/common/constants';
+import {Size} from '@/common/cards/render/Size';
+import {Units} from '@/common/Units';
 
 export class Ambient extends CorporationCard implements ICorporationCard {
   constructor() {
@@ -48,16 +48,17 @@ export class Ambient extends CorporationCard implements ICorporationCard {
   }
 
   public canAct(player: IPlayer) {
-    return player.heat >= 8 && player.game.getTemperature() === MAX_TEMPERATURE && player.canAfford({cost: 0, reserveUnits: Units.of({heat: 8}), tr: {tr: 1}});
+    return player.availableHeat() >= 8 && player.game.getTemperature() === MAX_TEMPERATURE && player.canAfford({cost: 0, reserveUnits: Units.of({heat: 8}), tr: {tr: 1}});
   }
 
   public action(player: IPlayer) {
-    player.heat -= 8;
-    player.increaseTerraformRating();
-    // A hack that allows this action to be replayable.
-    player.defer(() => {
-      player.actionsThisGeneration.delete(this.name);
+    return player.spendHeat(8, () => {
+      // A hack that allows this action to be replayable.
+      player.defer(() => {
+        player.actionsThisGeneration.delete(this.name);
+      });
+      player.increaseTerraformRating();
+      return undefined;
     });
-    return undefined;
   }
 }

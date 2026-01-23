@@ -1,12 +1,12 @@
-import {CardName} from '../../../common/cards/CardName';
-import {IPlayer} from '../../IPlayer';
-import {PlayerInput} from '../../PlayerInput';
-import {CardRenderer} from '../render/CardRenderer';
-import {CeoCard} from './CeoCard';
-import {PartyName} from '../../../common/turmoil/PartyName';
-import {Turmoil} from '../../turmoil/Turmoil';
-import {Size} from '../../../common/cards/render/Size';
-import {Resource} from '../../../common/Resource';
+import {CardName} from '@/common/cards/CardName';
+import {IPlayer} from '@/server/IPlayer';
+import {PlayerInput} from '@/server/PlayerInput';
+import {CardRenderer} from '@/server/cards/render/CardRenderer';
+import {CeoCard} from '@/server/cards/ceos/CeoCard';
+import {PartyName} from '@/common/turmoil/PartyName';
+import {Turmoil} from '@/server/turmoil/Turmoil';
+import {Size} from '@/common/cards/render/Size';
+import {Resource} from '@/common/Resource';
 
 export class Zan extends CeoCard {
   constructor() {
@@ -32,7 +32,7 @@ export class Zan extends CeoCard {
     while (turmoil.getAvailableDelegateCount(player) > 0) {
       turmoil.sendDelegateToParty(player, PartyName.REDS, game);
     }
-    // If we dont do this player will not get the bonus for POLITICAN Awards
+    // If we dont do this player will not get the bonus for POLITICIAN Awards
     player.totalDelegatesPlaced += totalAvailableDelegates;
     player.stock.add(Resource.MEGACREDITS, totalAvailableDelegates, {log: true});
     return undefined;

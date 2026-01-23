@@ -1,6 +1,6 @@
-import {Colony} from '../../colonies/Colony';
-import {ColonyName} from '../../../common/colonies/ColonyName';
-import {ColonyBenefit} from '../../../common/colonies/ColonyBenefit';
+import {Colony} from '@/server/colonies/Colony';
+import {ColonyName} from '@/common/colonies/ColonyName';
+import {ColonyBenefit} from '@/common/colonies/ColonyBenefit';
 
 export class Pallas extends Colony {
   constructor() {
@@ -19,6 +19,7 @@ export class Pallas extends Colony {
         description: 'Gain 1 M€ for each delegate in any party',
         type: ColonyBenefit.GIVE_MC_PER_DELEGATE,
       },
+      expansion: 'turmoil',
     });
   }
 }

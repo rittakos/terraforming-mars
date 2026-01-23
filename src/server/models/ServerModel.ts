@@ -1,34 +1,34 @@
-import {CardModel} from '../../common/models/CardModel';
-import {Color} from '../../common/Color';
-import {IGame} from '../IGame';
-import {GameOptions} from '../game/GameOptions';
-import {SimpleGameModel} from '../../common/models/SimpleGameModel';
-import {GameOptionsModel} from '../../common/models/GameOptionsModel';
-import {Board} from '../boards/Board';
-import {Space} from '../boards/Space';
-import {IPlayer} from '../IPlayer';
-import {PlayerInput} from '../PlayerInput';
-import {PlayerInputModel} from '../../common/models/PlayerInputModel';
-import {PlayerViewModel, Protection, PublicPlayerModel} from '../../common/models/PlayerModel';
-import {SpaceHighlight, SpaceModel} from '../../common/models/SpaceModel';
-import {TileType} from '../../common/TileType';
-import {Phase} from '../../common/Phase';
-import {Resource} from '../../common/Resource';
-import {ClaimedMilestoneModel, MilestoneScore} from '../../common/models/ClaimedMilestoneModel';
-import {FundedAwardModel, AwardScore} from '../../common/models/FundedAwardModel';
-import {getTurmoilModel} from '../models/TurmoilModel';
-import {SpectatorModel} from '../../common/models/SpectatorModel';
-import {GameModel} from '../../common/models/GameModel';
-import {Turmoil} from '../turmoil/Turmoil';
-import {createPathfindersModel} from './PathfindersModel';
-import {MoonModel} from '../../common/models/MoonModel';
-import {CardName} from '../../common/cards/CardName';
-import {AwardScorer} from '../awards/AwardScorer';
-import {SpaceId} from '../../common/Types';
-import {cardsToModel, coloniesToModel} from './ModelUtils';
-import {runId} from '../utils/server-ids';
-import {toName} from '../../common/utils/utils';
-import {MAX_AWARDS, MAX_MILESTONES} from '../../common/constants';
+import {CardModel} from '@/common/models/CardModel';
+import {Color} from '@/common/Color';
+import {IGame} from '@/server/IGame';
+import {GameOptions} from '@/server/game/GameOptions';
+import {SimpleGameModel} from '@/common/models/SimpleGameModel';
+import {GameOptionsModel} from '@/common/models/GameOptionsModel';
+import {Board} from '@/server/boards/Board';
+import {Space} from '@/server/boards/Space';
+import {IPlayer} from '@/server/IPlayer';
+import {PlayerInput} from '@/server/PlayerInput';
+import {PlayerInputModel} from '@/common/models/PlayerInputModel';
+import {PlayerViewModel, Protection, PublicPlayerModel} from '@/common/models/PlayerModel';
+import {SpaceHighlight, SpaceModel} from '@/common/models/SpaceModel';
+import {TileType} from '@/common/TileType';
+import {Phase} from '@/common/Phase';
+import {Resource} from '@/common/Resource';
+import {ClaimedMilestoneModel, MilestoneScore} from '@/common/models/ClaimedMilestoneModel';
+import {FundedAwardModel, AwardScore} from '@/common/models/FundedAwardModel';
+import {getTurmoilModel} from '@/server/models/TurmoilModel';
+import {SpectatorModel} from '@/common/models/SpectatorModel';
+import {GameModel} from '@/common/models/GameModel';
+import {Turmoil} from '@/server/turmoil/Turmoil';
+import {createPathfindersModel} from '@/server/models/PathfindersModel';
+import {MoonModel} from '@/common/models/MoonModel';
+import {CardName} from '@/common/cards/CardName';
+import {AwardScorer} from '@/server/awards/AwardScorer';
+import {SpaceId} from '@/common/Types';
+import {cardsToModel, coloniesToModel} from '@/server/models/ModelUtils';
+import {runId} from '@/server/utils/server-ids';
+import {toName} from '@/common/utils/utils';
+import {MAX_AWARDS, MAX_MILESTONES} from '@/common/constants';
 
 export class Server {
   public static getSimpleGameModel(game: IGame): SimpleGameModel {
@@ -87,7 +87,7 @@ export class Server {
   public static getPlayerModel(player: IPlayer): PlayerViewModel {
     const game = player.game;
 
-    const players: Array<PublicPlayerModel> = game.playersInGenerationOrder.map(this.getPlayer);
+    const players: Array<PublicPlayerModel> = game.playersInGenerationOrder.map((p) => this.getPlayer(p, p.color === player.color));
 
     const thisPlayerIndex = players.findIndex((p) => p.color === player.color);
     const thisPlayer: PublicPlayerModel = players[thisPlayerIndex];
@@ -118,7 +118,7 @@ export class Server {
       color: 'neutral',
       id: game.spectatorId,
       game: this.getGameModel(game),
-      players: game.playersInGenerationOrder.map(this.getPlayer),
+      players: game.playersInGenerationOrder.map((p) => this.getPlayer(p, false)),
       thisPlayer: undefined,
       runId: runId,
     };
@@ -148,14 +148,15 @@ export class Server {
       let scores: Array<MilestoneScore> = [];
       if (claimed === undefined && claimedMilestones.length < MAX_MILESTONES) {
         scores = game.players.map((player) => ({
-          playerColor: player.color,
-          playerScore: milestone.getScore(player),
+          color: player.color,
+          score: milestone.getScore(player),
+          claimable: milestone.canClaim(player),
         }));
       }
 
       milestoneModels.push({
         playerName: claimed?.player.name,
-        playerColor: claimed?.player.color,
+        color: claimed?.player.color,
         name: milestone.name,
         scores,
       });
@@ -174,14 +175,14 @@ export class Server {
       let scores: Array<AwardScore> = [];
       if (fundedAwards.length < MAX_AWARDS || funded !== undefined) {
         scores = game.players.map((player) => ({
-          playerColor: player.color,
-          playerScore: scorer.get(player),
+          color: player.color,
+          score: scorer.get(player),
         }));
       }
 
       awardModels.push({
         playerName: funded?.player.name,
-        playerColor: funded?.player.color,
+        color: funded?.player.color,
         name: award.name,
         scores: scores,
       });
@@ -204,7 +205,8 @@ export class Server {
     // showReset: player.game.inputsThisRound > 0 && player.game.resettable === true && player.game.phase === Phase.ACTION,
   }
 
-  public static getPlayer(player: IPlayer): PublicPlayerModel {
+  /** When the model is for this player, show the VP. Players like seeing their own VP even if the feature is off. */
+  public static getPlayer(player: IPlayer, modelIsForThisPlayer: boolean): PublicPlayerModel {
     const game = player.game;
     const useHandicap = game.players.some((p) => p.handicap !== 0);
     const model: PublicPlayerModel = {
@@ -274,7 +276,8 @@ export class Server {
       victoryPointsByGeneration: [],
     };
 
-    if (game.phase === Phase.END || game.isSoloMode() || game.gameOptions.showOtherPlayersVP === true) {
+    if (game.phase === Phase.END || game.isSoloMode() ||
+        game.gameOptions.showOtherPlayersVP === true || modelIsForThisPlayer) {
       model.victoryPointsBreakdown = player.getVictoryPoints();
       model.victoryPointsByGeneration = player.victoryPointsByGeneration;
     }
@@ -371,7 +374,7 @@ export class Server {
       if (color !== undefined) {
         model.color = color;
       }
-      if (highlight === undefined) {
+      if (highlight !== undefined) {
         model.highlight = highlight;
       }
       if (space.tile?.rotated === true) {

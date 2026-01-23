@@ -1,13 +1,15 @@
-import {Card} from '../Card';
-import {CardType} from '../../../common/cards/CardType';
-import {IPlayer} from '../../IPlayer';
-import {CardName} from '../../../common/cards/CardName';
-import {CardRenderer} from '../render/CardRenderer';
-import {SelectSpace} from '../../inputs/SelectSpace';
-import {IActionCard} from '../ICard';
-import {Player} from '../../Player';
-import {intersection} from '../../../common/utils/utils';
-import {message} from '../../logs/MessageBuilder';
+import {Card} from '@/server/cards/Card';
+import {CardType} from '@/common/cards/CardType';
+import {IPlayer} from '@/server/IPlayer';
+import {CardName} from '@/common/cards/CardName';
+import {CardRenderer} from '@/server/cards/render/CardRenderer';
+import {SelectSpace} from '@/server/inputs/SelectSpace';
+import {IActionCard} from '@/server/cards/ICard';
+import {Player} from '@/server/Player';
+import {intersection} from '@/common/utils/utils';
+import {message} from '@/server/logs/MessageBuilder';
+import {AresHandler} from '@/server/ares/AresHandler';
+
 export class MarsNomads extends Card implements IActionCard {
   /*
    * A good page about this card: https://boardgamegeek.com/thread/3154812.
@@ -80,7 +82,11 @@ export class MarsNomads extends Card implements IActionCard {
       spaces)
       .andThen((space) => {
         player.game.nomadSpace = space.id;
-        player.game.grantPlacementBonuses(player, space);
+
+        // Don't grant bonuses when moving onto hazard tiles. Even though you're allowed
+        // to move Mars Nomads onto that space.
+        const coveringExistingSpace = AresHandler.hasHazardTile(space);
+        player.game.grantPlacementBonuses(player, space, coveringExistingSpace);
 
         return undefined;
       });
