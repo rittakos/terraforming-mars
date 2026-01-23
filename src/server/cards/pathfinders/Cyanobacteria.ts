@@ -1,12 +1,14 @@
-import {IProjectCard} from '../IProjectCard';
-import {IPlayer} from '../../IPlayer';
-import {Card} from '../Card';
-import {CardType} from '../../../common/cards/CardType';
-import {CardName} from '../../../common/cards/CardName';
-import {CardRenderer} from '../render/CardRenderer';
-import {Tag} from '../../../common/cards/Tag';
-import {CardResource} from '../../../common/CardResource';
-import {AddResourcesToCards} from '../../deferredActions/AddResourcesToCards';
+import {IProjectCard} from '@/server/cards/IProjectCard';
+import {IPlayer} from '@/server/IPlayer';
+import {Card} from '@/server/cards/Card';
+import {CardType} from '@/common/cards/CardType';
+import {CardName} from '@/common/cards/CardName';
+import {CardRenderer} from '@/server/cards/render/CardRenderer';
+import {Tag} from '@/common/cards/Tag';
+import {CardResource} from '@/common/CardResource';
+import {AddResourcesToCards} from '@/server/deferredActions/AddResourcesToCards';
+import {SimpleDeferredAction} from '@/server/deferredActions/DeferredAction';
+import {Priority} from '@/server/deferredActions/Priority';
 
 export class Cyanobacteria extends Card implements IProjectCard {
   constructor() {
@@ -32,8 +34,11 @@ export class Cyanobacteria extends Card implements IProjectCard {
   }
 
   public override bespokePlay(player: IPlayer) {
-    const microbes = player.game.board.getOceanSpaces({upgradedOceans: true, wetlands: true}).length;
-    player.game.defer(new AddResourcesToCards(player, CardResource.MICROBE, microbes));
+    player.game.defer(new SimpleDeferredAction(player, () => {
+      const microbes = player.game.board.getOceanSpaces({upgradedOceans: true, wetlands: true}).length;
+      player.game.defer(new AddResourcesToCards(player, CardResource.MICROBE, microbes));
+      return undefined;
+    }), Priority.GAIN_RESOURCE_OR_PRODUCTION);
     return undefined;
   }
 }

@@ -1,16 +1,16 @@
-import {IProjectCard} from '../IProjectCard';
-import {IActionCard} from '../ICard';
-import {IPlayer} from '../../IPlayer';
-import {Card} from '../Card';
-import {CardType} from '../../../common/cards/CardType';
-import {CardName} from '../../../common/cards/CardName';
-import {CardRenderer} from '../render/CardRenderer';
-import {CardResource} from '../../../common/CardResource';
-import {Tag} from '../../../common/cards/Tag';
-import {SelectCard} from '../../inputs/SelectCard';
-import {Resource} from '../../../common/Resource';
-import {OrOptions} from '../../inputs/OrOptions';
-import {SelectOption} from '../../inputs/SelectOption';
+import {IProjectCard} from '@/server/cards/IProjectCard';
+import {IActionCard} from '@/server/cards/ICard';
+import {IPlayer} from '@/server/IPlayer';
+import {Card} from '@/server/cards/Card';
+import {CardType} from '@/common/cards/CardType';
+import {CardName} from '@/common/cards/CardName';
+import {CardRenderer} from '@/server/cards/render/CardRenderer';
+import {CardResource} from '@/common/CardResource';
+import {Tag} from '@/common/cards/Tag';
+import {SelectCard} from '@/server/inputs/SelectCard';
+import {Resource} from '@/common/Resource';
+import {OrOptions} from '@/server/inputs/OrOptions';
+import {SelectOption} from '@/server/inputs/SelectOption';
 
 
 export class FloatingRefinery extends Card implements IProjectCard, IActionCard {
@@ -34,7 +34,7 @@ export class FloatingRefinery extends Card implements IProjectCard, IActionCard 
           }).br;
           b.or().br;
           b.action('Remove 2 floaters from ANY CARD to gain 1 titanium and 2 M€.', (eb) => {
-            eb.minus().resource(CardResource.FLOATER, 2).startAction.titanium(1).megacredits(2);
+            eb.resource(CardResource.FLOATER, 2).asterix().startAction.titanium(1).megacredits(2);
           }).br.resource(CardResource.FLOATER, 1).slash().tag(Tag.VENUS);
         }),
         description: 'Add 1 floater here for each Venus tag you have.',

@@ -1,37 +1,37 @@
-import {MarsBoard} from './boards/MarsBoard';
-import {CardName} from '../common/cards/CardName';
-import {ClaimedMilestone} from './milestones/ClaimedMilestone';
-import {IColony} from './colonies/IColony';
-import {Color} from '../common/Color';
-import {FundedAward} from './awards/FundedAward';
-import {IAward} from './awards/IAward';
-import {IMilestone} from './milestones/IMilestone';
-import {Space} from './boards/Space';
-import {LogMessageBuilder} from './logs/LogMessageBuilder';
-import {LogMessage} from '../common/logs/LogMessage';
-import {Phase} from '../common/Phase';
-import {IPlayer} from './IPlayer';
-import {PlayerId, GameId, SpectatorId, SpaceId, isGameId} from '../common/Types';
-import {AndThen, DeferredAction} from './deferredActions/DeferredAction';
-import {Priority} from './deferredActions/Priority';
-import {DeferredActionsQueue} from './deferredActions/DeferredActionsQueue';
-import {SerializedGame} from './SerializedGame';
-import {SpaceBonus} from '../common/boards/SpaceBonus';
-import {TileType} from '../common/TileType';
-import {Turmoil} from './turmoil/Turmoil';
-import {AresData} from '../common/ares/AresData';
-import {MoonData} from './moon/MoonData';
-import {SeededRandom} from '../common/utils/Random';
-import {PathfindersData} from './pathfinders/PathfindersData';
-import {GameOptions} from './game/GameOptions';
-import {CorporationDeck, PreludeDeck, ProjectDeck, CeoDeck} from './cards/Deck';
-import {Tag} from '../common/cards/Tag';
-import {Tile} from './Tile';
-import {Logger} from './logs/Logger';
-import {GlobalParameter} from '../common/GlobalParameter';
-import {UnderworldData} from './underworld/UnderworldData';
-import {OrOptions} from './inputs/OrOptions';
-import {IStandardProjectCard} from './cards/IStandardProjectCard';
+import {MarsBoard} from '@/server/boards/MarsBoard';
+import {CardName} from '@/common/cards/CardName';
+import {ClaimedMilestone} from '@/server/milestones/ClaimedMilestone';
+import {IColony} from '@/server/colonies/IColony';
+import {Color} from '@/common/Color';
+import {FundedAward} from '@/server/awards/FundedAward';
+import {IAward} from '@/server/awards/IAward';
+import {IMilestone} from '@/server/milestones/IMilestone';
+import {Space} from '@/server/boards/Space';
+import {LogMessageBuilder} from '@/server/logs/LogMessageBuilder';
+import {LogMessage} from '@/common/logs/LogMessage';
+import {Phase} from '@/common/Phase';
+import {IPlayer} from '@/server/IPlayer';
+import {PlayerId, GameId, SpectatorId, SpaceId, isGameId} from '@/common/Types';
+import {AndThen, DeferredAction} from '@/server/deferredActions/DeferredAction';
+import {Priority} from '@/server/deferredActions/Priority';
+import {DeferredActionsQueue} from '@/server/deferredActions/DeferredActionsQueue';
+import {SerializedGame} from '@/server/SerializedGame';
+import {SpaceBonus} from '@/common/boards/SpaceBonus';
+import {TileType} from '@/common/TileType';
+import {Turmoil} from '@/server/turmoil/Turmoil';
+import {AresData} from '@/common/ares/AresData';
+import {MoonData} from '@/server/moon/MoonData';
+import {SeededRandom} from '@/common/utils/Random';
+import {PathfindersData} from '@/server/pathfinders/PathfindersData';
+import {GameOptions} from '@/server/game/GameOptions';
+import {CorporationDeck, PreludeDeck, ProjectDeck, CeoDeck} from '@/server/cards/Deck';
+import {Tag} from '@/common/cards/Tag';
+import {Tile} from '@/server/Tile';
+import {Logger} from '@/server/logs/Logger';
+import {GlobalParameter} from '@/common/GlobalParameter';
+import {UnderworldData} from '@/server/underworld/UnderworldData';
+import {OrOptions} from '@/server/inputs/OrOptions';
+import {IStandardProjectCard} from '@/server/cards/IStandardProjectCard';
 
 export interface Score {
   corporation: String;
@@ -194,6 +194,9 @@ export interface IGame extends Logger {
    * Gives all the bonuses a player may gain when placing a tile on a space.
    *
    * This includes bonuses on the map, from oceans, Ares tiles, Turmoil, Colonies, etc.
+   *
+   * @param coveringExistingTile when true, don't grant placement bonuses like when covering
+   * a hazard tile, or overplacing one tile on top of another.
    */
   grantPlacementBonuses(player: IPlayer, space: Space, coveringExistingTile?: boolean): void
 

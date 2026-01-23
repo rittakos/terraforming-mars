@@ -1,28 +1,29 @@
-import {IPlayer} from '../IPlayer';
-import {Board} from '../boards/Board';
-import {Space} from '../boards/Space';
-import {UnderworldData} from './UnderworldData';
-import {Random} from '../../common/utils/Random';
-import {TemporaryBonusToken, UndergroundResourceToken} from '../../common/underworld/UndergroundResourceToken';
-import {inplaceShuffle} from '../utils/shuffle';
-import {Resource} from '../../common/Resource';
-import {AddResourcesToCard} from '../deferredActions/AddResourcesToCard';
-import {CardResource} from '../../common/CardResource';
-import {PlaceOceanTile} from '../deferredActions/PlaceOceanTile';
-import {IGame} from '../IGame';
-import {SpaceType} from '../../common/boards/SpaceType';
-import {CardName} from '../../common/cards/CardName';
-import {PlayerInput} from '../PlayerInput';
-import {OrOptions} from '../inputs/OrOptions';
-import {SelectOption} from '../inputs/SelectOption';
-import {message} from '../logs/MessageBuilder';
-import {SelectPaymentDeferred} from '../deferredActions/SelectPaymentDeferred';
-import {Units} from '../../common/Units';
-import {Message} from '../../common/logs/Message';
-import {GlobalParameter} from '../../common/GlobalParameter';
-import {Tag} from '../../common/cards/Tag';
-import {UnderworldPlayerData} from '../../common/underworld/UnderworldPlayerData';
-import {GainAnyResourceButScienceDeferred} from '../deferredActions/GainAnyResourceButScienceDeferred';
+import {IPlayer} from '@/server/IPlayer';
+import {Board} from '@/server/boards/Board';
+import {Space} from '@/server/boards/Space';
+import {UnderworldData} from '@/server/underworld/UnderworldData';
+import {Random} from '@/common/utils/Random';
+import {TemporaryBonusToken, UndergroundResourceToken} from '@/common/underworld/UndergroundResourceToken';
+import {inplaceShuffle} from '@/server/utils/shuffle';
+import {Resource} from '@/common/Resource';
+import {AddResourcesToCard} from '@/server/deferredActions/AddResourcesToCard';
+import {CardResource} from '@/common/CardResource';
+import {PlaceOceanTile} from '@/server/deferredActions/PlaceOceanTile';
+import {IGame} from '@/server/IGame';
+import {SpaceType} from '@/common/boards/SpaceType';
+import {CardName} from '@/common/cards/CardName';
+import {PlayerInput} from '@/server/PlayerInput';
+import {OrOptions} from '@/server/inputs/OrOptions';
+import {SelectOption} from '@/server/inputs/SelectOption';
+import {message} from '@/server/logs/MessageBuilder';
+import {SelectPaymentDeferred} from '@/server/deferredActions/SelectPaymentDeferred';
+import {Units} from '@/common/Units';
+import {Message} from '@/common/logs/Message';
+import {GlobalParameter} from '@/common/GlobalParameter';
+import {Tag} from '@/common/cards/Tag';
+import {UnderworldPlayerData} from '@/common/underworld/UnderworldPlayerData';
+import {GainAnyResourceButScienceDeferred} from '@/server/deferredActions/GainAnyResourceButScienceDeferred';
+import {TileType} from '@/common/TileType';
 
 export class UnderworldExpansion {
   private constructor() {}
@@ -111,8 +112,12 @@ export class UnderworldExpansion {
       return false;
     }
     if (space.tile !== undefined) {
-      return false;
+      // Players may still identify on Martian Nature Wonders and Rey Skywalker
+      if (space.tile.tileType !== TileType.MARTIAN_NATURE_WONDERS && space.tile.tileType !== TileType.REY_SKYWALKER) {
+        return false;
+      }
     }
+
     if (space.spaceType === SpaceType.COLONY || space.spaceType === SpaceType.RESTRICTED) {
       return false;
     }
@@ -201,7 +206,10 @@ export class UnderworldExpansion {
       }
 
       if (space.tile !== undefined) {
-        return false;
+        // Players may still excavate from Martian Nature Wonders and Rey Skywalker
+        if (space.tile.tileType !== TileType.MARTIAN_NATURE_WONDERS && space.tile.tileType !== TileType.REY_SKYWALKER) {
+          return false;
+        }
       }
 
       if (space.undergroundResources === 'ocean' && !player.canAfford({cost: 4, tr: {oceans: 1}})) {
@@ -251,7 +259,10 @@ export class UnderworldExpansion {
     const game = player.game;
     validateUnderworldExpansion(game);
     if (space.tile !== undefined) {
-      throw new Error(`cannot excavate space ${space.id} which has a tile.`);
+      // Players may still excavate from Martian Nature Wonders and Rey Skywalker
+      if (space.tile.tileType !== TileType.MARTIAN_NATURE_WONDERS && space.tile.tileType !== TileType.REY_SKYWALKER) {
+        throw new Error(`cannot excavate space ${space.id} which has a tile.`);
+      }
     }
 
     if (space.undergroundResources === undefined) {

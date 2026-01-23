@@ -1,6 +1,6 @@
-import {Colony} from '../../colonies/Colony';
-import {ColonyName} from '../../../common/colonies/ColonyName';
-import {ColonyBenefit} from '../../../common/colonies/ColonyBenefit';
+import {Colony} from '@/server/colonies/Colony';
+import {ColonyName} from '@/common/colonies/ColonyName';
+import {ColonyBenefit} from '@/common/colonies/ColonyBenefit';
 
 export class Venus extends Colony {
   public override isActive = false;
@@ -20,6 +20,7 @@ export class Venus extends Colony {
         description: 'Add 1 resource to ANY Venus card',
         type: ColonyBenefit.ADD_RESOURCES_TO_VENUS_CARD,
       },
+      expansion: 'venus',
     });
   }
 }

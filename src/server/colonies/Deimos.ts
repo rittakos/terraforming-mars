@@ -1,6 +1,6 @@
-import {ColonyBenefit} from '../../common/colonies/ColonyBenefit';
-import {ColonyName} from '../../common/colonies/ColonyName';
-import {Colony} from './Colony';
+import {ColonyBenefit} from '@/common/colonies/ColonyBenefit';
+import {ColonyName} from '@/common/colonies/ColonyName';
+import {Colony} from '@/server/colonies/Colony';
 
 export class Deimos extends Colony {
   constructor() {
@@ -19,6 +19,8 @@ export class Deimos extends Colony {
       colony: {
         description: 'Gain 1 M€ per hazard tile on Mars',
         type: ColonyBenefit.GAIN_MC_PER_HAZARD_TILE,
-      }});
+      },
+      expansion: 'ares',
+    });
   }
 }

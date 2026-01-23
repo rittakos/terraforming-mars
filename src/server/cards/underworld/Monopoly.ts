@@ -1,16 +1,16 @@
-import {IProjectCard} from '../IProjectCard';
-import {Card} from '../Card';
-import {CardType} from '../../../common/cards/CardType';
-import {IPlayer} from '../../IPlayer';
-import {CardName} from '../../../common/cards/CardName';
-import {SelectResource} from '../../inputs/SelectResource';
-import {CardRenderer} from '../render/CardRenderer';
-import {all} from '../Options';
-import {Units} from '../../../common/Units';
-import {message} from '../../logs/MessageBuilder';
-import {Tag} from '../../../common/cards/Tag';
-import {IActionCard} from '../ICard';
-import {UnderworldExpansion} from '../../underworld/UnderworldExpansion';
+import {IProjectCard} from '@/server/cards/IProjectCard';
+import {Card} from '@/server/cards/Card';
+import {CardType} from '@/common/cards/CardType';
+import {IPlayer} from '@/server/IPlayer';
+import {CardName} from '@/common/cards/CardName';
+import {SelectResource} from '@/server/inputs/SelectResource';
+import {CardRenderer} from '@/server/cards/render/CardRenderer';
+import {all} from '@/server/cards/Options';
+import {Units} from '@/common/Units';
+import {message} from '@/server/logs/MessageBuilder';
+import {Tag} from '@/common/cards/Tag';
+import {IActionCard} from '@/server/cards/ICard';
+import {UnderworldExpansion} from '@/server/underworld/UnderworldExpansion';
 
 export class Monopoly extends Card implements IProjectCard, IActionCard {
   constructor() {
@@ -37,7 +37,10 @@ export class Monopoly extends Card implements IProjectCard, IActionCard {
     });
   }
 
-  private stealableResources(player: IPlayer): Array<keyof Units> {
+  private stealableResources(player: IPlayer): ReadonlyArray<keyof Units> {
+    if (player.game.isSoloMode()) {
+      return Units.keys;
+    }
     const targets = player.opponents;
     return Units.keys.filter((unit) => {
       return targets.some((target) => target.stock[unit] > 0 && !target.isProtected(unit));
@@ -50,7 +53,7 @@ export class Monopoly extends Card implements IProjectCard, IActionCard {
 
   public override bespokePlay(player: IPlayer) {
     return new SelectResource(
-      'Select which resource type to steal 2 units from all other players.',
+      'Select which production to increase 1 step.',
       this.stealableResources(player))
       .andThen((unitKey) => {
         const resource = Units.ResourceMap[unitKey];
