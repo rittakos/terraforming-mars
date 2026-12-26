@@ -184,7 +184,7 @@ export class Game implements IGame, Logger {
 
   public underworldDraftEnabled = true;
 
-  public WEBHOOK_URL = "https://discord.com/api/webhooks/1426877375722819654/twEq3DIubiU_-S5etu6AWLRtJPHsWaWLrAgexRhYT-kZMGQYV9vfpF9SSlOF_v4PWkMI"
+  public WEBHOOK_URL = ""
 
   private constructor(
     id: GameId,
