@@ -1,18 +1,48 @@
-import axios from "axios";
+// Recovery-only replacement for the historical Discord notifier.
+// Never embed webhook credentials in code or image layers.
+import { request } from "https";
+import { URL } from "url";
 
-// A Discord webhook URL-ed:
-const WEBHOOK_URL = "https://discord.com/api/webhooks/1428394477013434398/rBdcbPaeaQ_-0Z1DKIMqwTP5fgYwhJQtKwkmyAE3TDruuMaff4v8aY_WZJLu3YV5S5RO";
+export async function sendDiscordMessage(content: string): Promise<void> {
+  const configuredUrl = process.env.DISCORD_WEBHOOK_URL;
+  if (!configuredUrl) return;
 
-// Az üzenetküldő függvény
-export async function sendDiscordMessage(content: string) {
   try {
-    await axios.post(WEBHOOK_URL, {
-      content, // egyszerű szöveg
-      username: "Mars Bot", // opcionális: feladó neve
-      avatar_url: "https://i.imgur.com/AfFp7pu.png", // opcionális: avatar kép
+    const target = new URL(configuredUrl);
+    if (
+      target.protocol !== "https:" ||
+      target.hostname !== "discord.com" ||
+      target.username ||
+      target.password ||
+      (target.port && target.port !== "443") ||
+      !target.pathname.startsWith("/api/webhooks/")
+    ) {
+      throw new Error("Invalid Discord webhook destination");
+    }
+
+    const payload = JSON.stringify({ content, username: "Mars Bot" });
+    await new Promise<void>((resolve, reject) => {
+      const req = request(target, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Content-Length": Buffer.byteLength(payload),
+        },
+      }, (res) => {
+        res.resume();
+        const status = res.statusCode || 0;
+        if (status >= 200 && status < 300) {
+          resolve();
+        } else {
+          reject(new Error("Discord returned a non-success status"));
+        }
+      });
+      req.on("error", () => reject(new Error("Discord request failed")));
+      req.setTimeout(5000, () => req.destroy(new Error("Discord request timed out")));
+      req.end(payload);
     });
-    console.log("✅ Discord message sent!");
-  } catch (error) {
-    console.error("❌ Error while sendig discord message:", error);
+  } catch {
+    // Don't log the URL, token, or notification contents.
+    console.error("Discord notification failed");
   }
 }
