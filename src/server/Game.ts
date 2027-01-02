@@ -184,8 +184,6 @@ export class Game implements IGame, Logger {
 
   public underworldDraftEnabled = true;
 
-  public WEBHOOK_URL = '';
-
   private constructor(
     id: GameId,
     players: Array<IPlayer>,
