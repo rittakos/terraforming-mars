@@ -37,6 +37,7 @@ WORKDIR /usr/src/app
 
 # Add user tfm
 RUN adduser -S -D -h /usr/src/app tfm \
+  && mkdir -p db \
   && chown -R tfm:nogroup .
 
 USER tfm
@@ -57,4 +58,5 @@ COPY --from=builder /usr/src/app/assets ./assets
 
 EXPOSE 8080
 
-CMD npm run start
+ENV TS_NODE_BASEURL=./build
+CMD ["node", "-r", "tsconfig-paths/register", "build/src/server/server.js"]
