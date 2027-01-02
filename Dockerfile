@@ -21,7 +21,9 @@ FROM install AS builder
 COPY . .
 
 # Run building
-RUN npm run build 
+RUN npm run build \
+  && mkdir -p build/node_modules \
+  && ln -s ../src build/node_modules/@
 
 
 # Create image to prepare prod dependencies to be copied from
@@ -37,6 +39,7 @@ WORKDIR /usr/src/app
 
 # Add user tfm
 RUN adduser -S -D -h /usr/src/app tfm \
+  && mkdir -p db \
   && chown -R tfm:nogroup .
 
 USER tfm
@@ -57,4 +60,5 @@ COPY --from=builder /usr/src/app/assets ./assets
 
 EXPOSE 8080
 
-CMD npm run start
+ENTRYPOINT ["node"]
+CMD ["build/src/server/server.js"]

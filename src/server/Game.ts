@@ -83,7 +83,7 @@ import {BoardName} from '@/common/boards/BoardName';
 import {SpaceType} from '@/common/boards/SpaceType';
 
 // my imports
-import {sendDiscordMessage} from "./logs/Discord";
+import {sendDiscordMessage} from './logs/Discord';
 
 // Can be overridden by tests
 
@@ -183,8 +183,6 @@ export class Game implements IGame, Logger {
   public readonly tags: ReadonlyArray<Tag>;
 
   public underworldDraftEnabled = true;
-
-  public WEBHOOK_URL = ""
 
   private constructor(
     id: GameId,
@@ -868,7 +866,7 @@ export class Game implements IGame, Logger {
     this.updateGlobalsForTheGeneration();
 
     this.generation++;
-    
+
     sendDiscordMessage(`Generation ${this.generation} started`);
     this.log('Generation ${0}', (b) => b.forNewGeneration().number(this.generation));
     this.setNextFirstPlayer();
