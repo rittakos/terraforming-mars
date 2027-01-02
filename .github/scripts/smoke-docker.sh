@@ -2,10 +2,10 @@
 set -euo pipefail
 image="$1"
 name="mars-release-smoke"
-docker create --name "$name" --network none --read-only --user tfm --cap-drop ALL \
+docker create --name "$name" --network none --init --read-only --user tfm --cap-drop ALL \
   --security-opt no-new-privileges:true --mount type=volume,dst=/usr/src/app/db \
-  --memory 512m --pids-limit 128 "$image" >/dev/null
-trap 'docker rm -f -v "$name" >/dev/null' EXIT
+  --memory 512m --pids-limit 128 -e SERVER_ID=synthetic-ci-only "$image" >/dev/null
+trap 'rc=$?; if [ "$rc" -ne 0 ]; then docker logs "$name" >&2 || true; fi; docker rm -f -v "$name" >/dev/null; exit "$rc"' EXIT
 ready() {
   for i in $(seq 1 60); do
     if docker exec "$name" node -e 'const r=require("http").get("http://127.0.0.1:8080/",x=>{x.resume();process.exit(x.statusCode===200?0:1)});r.on("error",()=>process.exit(1));r.setTimeout(3000,()=>r.destroy())'; then return; fi

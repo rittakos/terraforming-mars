@@ -21,7 +21,9 @@ FROM install AS builder
 COPY . .
 
 # Run building
-RUN npm run build 
+RUN npm run build \
+  && mkdir -p build/node_modules \
+  && ln -s ../src build/node_modules/@
 
 
 # Create image to prepare prod dependencies to be copied from
@@ -58,5 +60,5 @@ COPY --from=builder /usr/src/app/assets ./assets
 
 EXPOSE 8080
 
-ENV TS_NODE_BASEURL=./build
-CMD ["node", "-r", "tsconfig-paths/register", "build/src/server/server.js"]
+ENTRYPOINT ["node"]
+CMD ["build/src/server/server.js"]
